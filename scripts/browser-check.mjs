@@ -311,6 +311,8 @@ async function runVariant(name, path, {full = true, host = false} = {}) {
             await eventually(() => js('document.querySelectorAll("#customer-list [role=option]").length === 3'), 'three options')
                 .catch(async e => { throw new Error(`${e.message}; state=${await js('JSON.stringify((({open, busy, failed, items, query}) => ({open, busy, failed, items: items.length, query}))(document.querySelector("#picker-form .entity-picker")._x_dataStack[0])) + " focus=" + (document.activeElement && document.activeElement.id)')}`); });
             expect(await js('document.getElementById("customer").getAttribute("aria-expanded")') === 'true', 'aria-expanded not true');
+            // The list must actually be drawn (top layer), not only filled with rows.
+            await eventually(() => js('document.getElementById("customer-list").matches(":popover-open") && getComputedStyle(document.getElementById("customer-list")).display !== "none"'), 'the option list to be shown');
             if (host) {
                 // The host stand-in has no keyboard model; a click on a row goes through its choose().
                 await click('#customer-list li[role=option]:nth-of-type(2) button');
