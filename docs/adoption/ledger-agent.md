@@ -78,8 +78,9 @@ the existing `window.LedgerUI` and stays inert.) Two ways forward:
   draft-recovery hooks) on the same namespace.
 - **Or port these fixes into `app.js`**, found by the library's browser check
   and present in Ledger's copy:
-  - close on `htmx:afterSettle`, not `afterSwap`; otherwise htmx restores
-    focus into the closed dialog after a save and focus is lost;
+  - close on the `closeDialog` / `drawerClose` events htmx 4 fires from
+    the HX-Trigger header after the swap has settled; closing earlier lets
+    htmx restore focus into the closed dialog and focus is lost;
   - focus the dialog body's first field, not the header's × button;
   - picker `onBlur` timer: return early when the input has focus again, or a
     quick blur-and-return wipes the newly typed text;

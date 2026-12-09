@@ -32,8 +32,8 @@
  *   [data-open-drawer="id"]   opens the drawer overlay id (htmx may fill it)
  *   [data-close-drawer]       closes the enclosing drawer
  *   [data-drawer-fullscreen]  toggles .drawer-panel--full on its panel
- *   HX-Trigger: closeDialog | drawerClose   closes the open overlay after a
- *                                           successful htmx swap
+ *   HX-Trigger: closeDialog | drawerClose   closes the open overlay once
+ *                                           the htmx swap has settled
  * The runtime needs no inline script and no eval beyond Alpine's own
  * expression evaluation.
  *
@@ -624,30 +624,25 @@
         document.querySelectorAll("[data-log-tabs-wrap]").forEach(updateTabsOverflow);
     });
 
-    // Server-driven close after a successful swap. 422 validation swaps carry
-    // no such header, so a failed submit keeps its overlay open. This runs on
-    // afterSettle, after htmx restores focus into the swapped markup, so the
-    // focus returned to the opener is not taken back into a closed overlay.
-    document.addEventListener("htmx:afterSettle", function (evt) {
-        var xhr = evt.detail && evt.detail.xhr;
-        var header = xhr && xhr.getResponseHeader && xhr.getResponseHeader("HX-Trigger");
-        if (!header) return;
-        if (header.indexOf("closeDialog") !== -1) {
-            var open = document.querySelector("dialog[open]");
-            if (open) UI.closeDialog(open.id);
-        }
-        if (header.indexOf("drawerClose") !== -1) {
-            var sheet = document.querySelector(".drawer-panel.is-open");
-            var overlay = sheet && sheet.closest(".drawer-overlay");
-            if (overlay) UI.closeDrawer(overlay.id);
-        }
+    // Server-driven close. htmx fires the HX-Trigger names as DOM events after
+    // the swap has settled, so focus is already back in the swapped markup and
+    // is not taken into a closed overlay. 422 validation swaps carry no such
+    // header, so a failed submit keeps its overlay open.
+    document.addEventListener("closeDialog", function () {
+        var open = document.querySelector("dialog[open]");
+        if (open) UI.closeDialog(open.id);
+    });
+    document.addEventListener("drawerClose", function () {
+        var sheet = document.querySelector(".drawer-panel.is-open");
+        var overlay = sheet && sheet.closest(".drawer-overlay");
+        if (overlay) UI.closeDrawer(overlay.id);
     });
 
-    document.addEventListener("htmx:afterSwap", function (evt) {
-        var detail = evt.detail || {};
+    document.addEventListener("htmx:after:swap", function (evt) {
+        var ctx = (evt.detail && evt.detail.ctx) || {};
         // A freshly loaded drawer editor starts at its heading.
-        var target = detail.target;
-        var verb = String((detail.requestConfig && detail.requestConfig.verb) || "").toUpperCase();
+        var target = ctx.target;
+        var verb = String((ctx.request && ctx.request.method) || "").toUpperCase();
         if (target && target.matches && target.matches(".drawer-content") && verb === "GET" &&
             target.closest(".drawer-overlay") && target.closest(".drawer-overlay").querySelector(".drawer-panel.is-open")) {
             target.scrollTop = 0;
@@ -672,20 +667,10 @@
         var growAll = function (root) {
             (root || document).querySelectorAll("textarea[data-autogrow]").forEach(grow);
         };
-        document.addEventListener("htmx:afterSwap", function (e) { growAll(e.target); });
+        document.addEventListener("htmx:after:settle", function (e) { growAll(e.target); });
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { growAll(); });
         else growAll();
     }
-
-    // htmx swaps validation errors (422) into the form so dialogs and drawers
-    // stay open with inline errors; other 4xx/5xx keep htmx's default.
-    document.addEventListener("htmx:beforeSwap", function (evt) {
-        var xhr = evt.detail && evt.detail.xhr;
-        if (xhr && xhr.status === 422) {
-            evt.detail.shouldSwap = true;
-            evt.detail.isError = false;
-        }
-    });
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", UI.promoteOpenDialog);

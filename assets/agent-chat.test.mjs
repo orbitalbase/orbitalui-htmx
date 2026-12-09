@@ -30,7 +30,7 @@ test("loading the runtime exposes OrbitalChat and wires the page hooks", () => {
   assert.equal(typeof chat.init, "function");
   assert.equal(typeof chat.get, "function");
   assert.deepEqual(Object.keys(chat._internals).sort(), ["captionOf", "foldSteps", "newTurnId", "parseSSE", "renderMarkdown", "trimDots"]);
-  assert.ok(listeners.includes("htmx:afterSettle") && listeners.includes("pageshow"));
+  assert.ok(listeners.includes("htmx:after:swap") && listeners.includes("pageshow"));
 });
 
 test("parseSSE parses events split across chunks and ignores heartbeats", () => {

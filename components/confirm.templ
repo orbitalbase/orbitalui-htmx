@@ -29,7 +29,7 @@ templ ConfirmButton(submitLabel string, confirmLabel string, subject string, con
 		if opts.HX {
 			hx-post={ string(opts.Action) }
 			hx-target={ opts.HXTarget }
-			hx-disabled-elt={ confirmDisabledAttr(opts) }
+			hx-disable={ confirmDisabledAttr(opts) }
 		}
 		if opts.HX && opts.HXSwap != "" {
 			hx-swap={ opts.HXSwap }

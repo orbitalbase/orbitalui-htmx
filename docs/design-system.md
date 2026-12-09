@@ -15,7 +15,7 @@ paper-like elevation and dense-but-readable 14px controls.
 | `assets/motion.css` | Optional: `.ui-enter-up`, `.ui-stagger`, `.ui-press`, `.ui-shimmer`, `.ui-magic-fill`, `.ui-caret`, `.ui-typing`, orb states, ring and meter draw-in, view-transition helpers. Reduced-motion safe. |
 | `assets/theme.css` | Default styles for every `ui-*`, `field-*`, `tab-*`, `kpi-*`, `pager__*` and table class. |
 | `assets/shell.css` | Optional: `AppShell` frame, topbar, sidebar item extras, `CommandPalette` and toast styles. Import after `theme.css`. |
-| `assets/orbital-ui.js` | Component runtime: dialog, drawer, entity picker, server-driven closes, 422 swaps. Load before Alpine. |
+| `assets/orbital-ui.js` | Component runtime: dialog, drawer, entity picker, server-driven closes. Load before Alpine. |
 | `assets/shell.js` | Optional shell runtime (`window.OrbitalShell`): off-canvas sidebar, command palette, toasts, ThemeSwitch sync. Pairs with `shell.css`. Independent of `orbital-ui.js`; any position relative to Alpine. |
 | `assets/theme.js` | Optional: external pre-paint theme script for `<head>` (see "Theme script and light pinning"). |
 | `assets/controls.css` | Inside-the-control focus treatment for library and host fields. |
@@ -583,7 +583,7 @@ responsive drawer behaviour and routes.
 |---|---|---|
 | Server-rendered primitives, fields, rows, navigation, tables and state surfaces | None beyond Go/templ; HTMX attributes only when used | Native HTML remains the fallback for links and forms. |
 | `Inspector` | Serve and load the external `assets/inspector.js` and `assets/inspector.css` | Does not require Alpine or inline scripts; host supplies CSP policy and asset URLs. |
-| `ModalShell`, `ConfirmButton`, `Drawer`, and `EntityPicker` | Alpine plus `assets/orbital-ui.js`, loaded before Alpine | No inline scripts. The runtime installs `window.OrbitalUI` and the `window.LedgerUI` names the markup calls, and stays inert when a host already provides `window.LedgerUI`. Server-driven close: `HX-Trigger: closeDialog` / `drawerClose`; 422 responses swap inline errors. |
+| `ModalShell`, `ConfirmButton`, `Drawer`, and `EntityPicker` | Alpine plus `assets/orbital-ui.js`, loaded before Alpine | No inline scripts. The runtime installs `window.OrbitalUI` and the `window.LedgerUI` names the markup calls, and stays inert when a host already provides `window.LedgerUI`. Server-driven close: `HX-Trigger: closeDialog` / `drawerClose`. 422 responses swap inline errors: htmx 4 swaps them by default, so a host that sets `noSwap` for 4xx must leave 422 out. |
 | `AppShell` sidebar, `CommandPalette`, `ToastRegion` / `HX-Trigger` toasts, `ThemeSwitch` | `assets/shell.js` (any position relative to Alpine, independent of `orbital-ui.js`); `assets/theme.js` in `<head>` for the pre-paint theme | Plain DOM delegation: no Alpine, no eval, no inline script or style, so it runs under `script-src 'self'` and beside a host `window.LedgerUI`. The palette fetches its endpoint with same-origin `fetch`. |
 | `BalanceTool` | None for server-rendered totals; Alpine plus the host lines editor for live recalculation | Server totals remain authoritative; the host owns live editor integration. |
 | Dismissible `Alert` and `EntityPicker` states | Alpine.js; `theme.css` hides `[x-cloak]` until Alpine starts | Expressions are emitted in markup; CSP compatibility depends on the host's Alpine build and policy. |

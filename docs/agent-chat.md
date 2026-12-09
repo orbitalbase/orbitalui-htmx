@@ -259,7 +259,7 @@ Root: `data-agentchat`, `data-turn-url`, `data-cancel-url`, `data-state-url`, `d
 
 ## 3. Assets
 
-- `assets/agent-chat.js`: standalone IIFE, auto-inits every `[data-agentchat]` on load and on `htmx:afterSettle`,
+- `assets/agent-chat.js`: standalone IIFE, auto-inits every `[data-agentchat]` on load and on `htmx:after:swap`,
   reloads on bfcache restore. Several roots can share a page.
 - `assets/agent-chat.css`: `ui-chat-*` classes (the bubble and send button shadows use `--oui-sh-ink`, `-2` and `-3`, defined in `tokens.css` and identical in both themes), every value an `--oui-*` token (no hard-coded colour; a test
   enforces both). Dark mode, reduced motion, rail and panel docking, and the compact `ui-chat--panel` variant.

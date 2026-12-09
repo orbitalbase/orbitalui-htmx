@@ -81,7 +81,7 @@
 
 // htmx mechanics (same as dialogs): validation errors come back as 422 with
 
-// the re-rendered fragment (orbital-ui.js swaps 422s) so
+// the re-rendered fragment (htmx 4 swaps 422s by default) so
 
 // the sheet stays open with inline FieldErrors; success answers an
 
