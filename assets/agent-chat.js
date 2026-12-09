@@ -1101,7 +1101,7 @@
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAll);
     else initAll();
-    document.addEventListener("htmx:afterSettle", initAll);
+    document.addEventListener("htmx:after:swap", initAll);
     // A page restored from the back/forward cache would show a dead stream: reload it.
     global.addEventListener("pageshow", (event) => {
       if (event.persisted) global.location.reload();

@@ -1,7 +1,8 @@
 # orbitalui-htmx
 
 Reusable server-rendered UI components for Go applications using templ,
-HTMX, Alpine.js, and Tailwind CSS.
+HTMX 4, Alpine.js, and Tailwind CSS. The scripts listen to htmx 4 events
+directly; no htmx 2 compatibility extension is needed.
 
 ## Components
 
@@ -220,7 +221,7 @@ Application-specific providers, stack validation, permissions and mutations stay
 in the application. Mark native GET filter forms and pagination/clear links with
 `data-inspector-list-nav` to keep their selection fields/URLs synchronized as
 panels open and close. HTMX list/filter swaps can preserve the active panel;
-the runtime rebases its chrome when `htmx:pushedIntoHistory` changes that context.
+the runtime rebases its chrome when `htmx:after:history:push` changes that context.
 
 The resize handle supports pointer dragging and ArrowLeft/ArrowRight/Home/End.
 Preferred width is stored under the supplied `StorageKey`. Fullscreen and mobile

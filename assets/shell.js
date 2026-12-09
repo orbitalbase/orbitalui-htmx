@@ -599,7 +599,7 @@
 
     // HX-Trigger: {"toast": {...}} reaches here as a "toast" event on the document.
     document.addEventListener("toast", function (e) { showToast(e.detail); });
-    document.addEventListener("htmx:afterSettle", adoptToasts);
+    document.addEventListener("htmx:after:swap", adoptToasts);
 
     document.addEventListener("change", function (e) {
         var t = e.target;

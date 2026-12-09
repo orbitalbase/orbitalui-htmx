@@ -52,7 +52,7 @@ type ConfirmOpts struct {
 
 	// HX switches the form to an htmx partial submit (hx-post to Action,
 	// swapping HXTarget). While a request is in flight the dialog's buttons
-	// disable (hx-disabled-elt) and the confirm button shows BusyLabel.
+	// disable (hx-disable) and the confirm button shows BusyLabel.
 	HX        bool
 	HXTarget  string // required when HX
 	HXSwap    string // optional htmx swap ("outerHTML", …)
@@ -105,7 +105,7 @@ func confirmCancelLabel(o ConfirmOpts) string {
 	return "Cancel"
 }
 
-// confirmDisabledAttr is the hx-disabled-elt selector: every button in the
+// confirmDisabledAttr is the hx-disable selector: every button in the
 // dialog disables while the partial request is in flight.
 func confirmDisabledAttr(o ConfirmOpts) string {
 	if !o.HX {

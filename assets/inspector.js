@@ -329,13 +329,24 @@
   document.addEventListener("pointerup", endDrag);
   document.addEventListener("pointercancel", endDrag);
   window.addEventListener("resize", sync);
-  document.addEventListener("htmx:afterSwap", sync);
-  document.addEventListener("htmx:pushedIntoHistory", syncHostURL);
-  document.addEventListener("htmx:beforeHistorySave", () => saveDraft(panel(), lastURL));
-  document.addEventListener("htmx:historyRestore", () => {
-    const node = panel();
-    if (node) restoreDraft(node, location.href);
-    syncHostURL();
+  // htmx 4 pushes the URL before it swaps, and Back refetches the page. So the
+  // history events only set a flag; the work waits for the swap to finish.
+  let afterSwap = null;
+  document.addEventListener("htmx:after:history:push", () => { afterSwap = "push"; });
+  document.addEventListener("htmx:before:history:update", () => saveDraft(panel(), lastURL));
+  document.addEventListener("htmx:before:history:restore", () => {
+    saveDraft(panel(), lastURL);
+    afterSwap = "restore";
+  });
+  document.addEventListener("htmx:after:swap", () => {
+    const kind = afterSwap;
+    afterSwap = null;
+    if (kind === "restore") {
+      const node = panel();
+      if (node) restoreDraft(node, location.href);
+    }
+    if (kind) syncHostURL();
+    else sync();
   });
   reducedMotion.addEventListener("change", () => { if (reducedMotion.matches) motion?.cancel(); });
   function initialize() {
