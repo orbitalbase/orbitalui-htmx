@@ -121,7 +121,8 @@
             A.data("ouiPicker", function () {
                 var p = api.picker(pickerConfig(this.$el));
                 Object.defineProperties(p, Object.getOwnPropertyDescriptors(pickerView()));
-                return p;
+                // The host may supply its own picker; the markup's list is a popover whichever one runs.
+                return withPopover(p);
             });
         }
         if (window.Alpine && typeof window.Alpine.data === "function") add();
@@ -277,23 +278,49 @@
         return meta ? {name: "csrf", value: meta.getAttribute("content") || "", header: true} : null;
     }
 
+    // The picker list opens in the browser's top layer (the Popover API), so no ancestor can clip it. This is
+    // applied to every picker the markup mounts, including a host's own UI.picker, which may declare `open` as a
+    // plain flag: without it the list (popover="manual") stays display:none while aria-expanded says it is open.
+    // Setting open then shows or hides that layer and places the list against the input, wherever it is set from.
+    function syncPopover(p) {
+        var listEl = p.list ? p.list() : p.$refs && p.$refs.list;
+        // A list that is not drawn yet (before Alpine has bound it) has nothing to show or place.
+        if (!listEl || typeof listEl.showPopover !== "function") return;
+        var showing = listEl.matches(":popover-open");
+        if (p._open) {
+            if (!showing) listEl.showPopover();
+            if (p.place) p.place();
+        } else if (showing) {
+            listEl.hidePopover();
+        }
+    }
+
+    function withPopover(p) {
+        var d = Object.getOwnPropertyDescriptor(p, "open");
+        if (d && d.get) return p; // already an accessor: the picker drives the top layer itself
+        Object.defineProperties(p, {
+            _open: {value: !!(d && d.value), writable: true, enumerable: true, configurable: true},
+            open: {
+                get: function () { return this._open; },
+                set: function (value) { this._open = !!value; this.syncList(); },
+                enumerable: true,
+                configurable: true,
+            },
+        });
+        if (!p.syncList) p.syncList = function () { syncPopover(this); };
+        return p;
+    }
+
     UI.picker = function (cfg) {
         var DEBOUNCE_MS = 300;
         cfg = cfg || {};
         cfg.listId = (cfg.id || "picker") + "-list";
-        return {
+        return withPopover({
             cfg: cfg,
             query: cfg.valueLabel || "",
             display: cfg.valueLabel || "",
             picked: cfg.value || "",
-            // The list opens in the browser's top layer (the Popover API), so no ancestor can clip it. Setting
-            // open shows or hides that layer, and places the list against the input, wherever it is set from.
-            _open: false,
-            get open() { return this._open; },
-            set open(value) {
-                this._open = !!value;
-                this.syncList();
-            },
+            open: false,
             idx: -1,
             items: [],
             busy: false,
@@ -307,18 +334,6 @@
             loadedOnce: false,
             seq: 0,
             list: function () { return this.$refs.list; },
-            syncList: function () {
-                var listEl = this.list();
-                // A list that is not drawn yet (before Alpine has bound it) has nothing to show or place.
-                if (!listEl || typeof listEl.showPopover !== "function") return;
-                var showing = listEl.matches(":popover-open");
-                if (this._open) {
-                    if (!showing) listEl.showPopover();
-                    this.place();
-                } else if (showing) {
-                    listEl.hidePopover();
-                }
-            },
             optId: function (i) { return this.cfg.listId + "-opt-" + i; },
             // One reader for both row kinds: the template iterates it and the
             // keyboard walks it, so aria-activedescendant never points at a row
@@ -555,7 +570,7 @@
                     this.idx = -1;
                 }
             },
-        };
+        });
     };
 
     function repositionPickers() {
