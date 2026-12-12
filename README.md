@@ -255,3 +255,14 @@ Generated `*_templ.go` files are committed. After changing a `.templ` file:
 go tool templ generate
 go test ./...
 ```
+
+## View the demo system
+The repo already has one. It's a gallery generator at internal/gallery, and it's documented in the README. It writes static HTML for every component and state, so you only need to generate it and open it.
+
+`go run ./internal/gallery -out /tmp/oui-gallery`
+
+Then serve the output folder and open it in a browser:
+
+`python3 -m http.server 8000 -d /tmp/oui-gallery`
+
+Open http://localhost:8000. index.html lets you pick a preset (default, dark, kindred, kindred-dark). Each preset has one page per section, plus shell.html and shell-full.html. Those two are full app-shell pages with the runtime loaded, so the sidebar, ⌘K palette and menus work. You can also just open the HTML files directly without a server.
