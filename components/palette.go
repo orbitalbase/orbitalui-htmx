@@ -44,6 +44,9 @@ import (
 // initials of that name instead of an icon; Square gives it the organisation
 // shape and the accent tone. Keywords are matched but not shown.
 type PaletteItem struct {
+	// Command is an opaque, local action ID. The host handles oui:command.
+	// Only static groups and synchronous oui:palette-open groups can supply it.
+	Command  string       `json:"command,omitempty"`
 	Label    string       `json:"label"`
 	Href     string       `json:"href"`
 	Icon     string       `json:"icon,omitempty"`
