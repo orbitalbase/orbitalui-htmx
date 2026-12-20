@@ -32,12 +32,15 @@ type subscriber struct {
 
 var eventName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]*$`)
 
+// NewHub bounds the number of pending events per subscriber.
 func NewHub(queueSize int) *Hub {
 	if queueSize < 1 {
 		queueSize = 1
 	}
 	return &Hub{size: queueSize, subs: make(map[*subscriber]struct{})}
 }
+
+// Publish queues one JSON notification for the authorized scope.
 func (h *Hub) Publish(scope, name string, payload any) error {
 	if !eventName.MatchString(name) || name == "sync" {
 		return fmt.Errorf("invalid event name %q", name)
@@ -77,6 +80,8 @@ func (h *Hub) unsubscribe(s *subscriber) {
 		close(s.done)
 	}
 }
+
+// SSE streams one preauthorized scope until disconnect or request cancellation.
 func (h *Hub) SSE(scope string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
@@ -94,6 +99,8 @@ func (h *Hub) SSE(scope string) http.Handler {
 		rc := http.NewResponseController(w)
 		write := func(v string) error {
 			_ = rc.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			// Clear the deadline during idle time between heartbeats.
+			defer rc.SetWriteDeadline(time.Time{})
 			if _, err := fmt.Fprint(w, v); err != nil {
 				return err
 			}
@@ -128,9 +135,11 @@ type WebSocketOptions struct {
 	OriginPatterns  []string
 	MaxMessageBytes int64
 	Lifetime        time.Duration
-	OnMessage       func(context.Context, []byte) (any, error)
+	// OnMessage must respect cancellation and its ten-second deadline.
+	OnMessage func(context.Context, []byte) (any, error)
 }
 
+// WebSocket serves one preauthorized scope with optional client messages.
 func (h *Hub) WebSocket(scope string, opts WebSocketOptions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
@@ -194,7 +203,9 @@ func (h *Hub) WebSocket(scope string, opts WebSocketOptions) http.Handler {
 				}
 			case b := <-messages:
 				if opts.OnMessage != nil {
-					result, err := opts.OnMessage(ctx, b)
+					call, finish := context.WithTimeout(ctx, 10*time.Second)
+					result, err := opts.OnMessage(call, b)
+					finish()
 					if err != nil {
 						return
 					}

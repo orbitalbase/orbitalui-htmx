@@ -260,6 +260,7 @@
                     li.className = "ui-palette__item" + (item.promoted ? " ui-palette__item--promoted" : "");
                     li.setAttribute("role", "option");
                     li.setAttribute("aria-selected", "false");
+                    if (gi < local.length && item.command) li.setAttribute("data-oui-command", item.command);
                     var a = document.createElement("a");
                     a.href = safeURL(item.href) || "#";
                     a.tabIndex = -1;

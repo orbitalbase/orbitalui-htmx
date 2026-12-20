@@ -10,7 +10,7 @@ import (
 // The runtime and every stylesheet ship in Files, so a host serving the
 // embedded assets gets the whole contract.
 func TestFilesShipRuntimeAndStyles(t *testing.T) {
-	for _, name := range []string{"tokens.css", "base.css", "motion.css", "theme.css", "controls.css", "inspector.css", "inspector.js", "menu.js", "orbital-ui.js", "shell.js", "shell.css", "theme.js", "agent-chat.css", "agent-chat.js"} {
+	for _, name := range []string{"analysis.css", "analysis.js", "live.js", "workspace.js", "workspace.css", "tokens.css", "base.css", "motion.css", "theme.css", "controls.css", "inspector.css", "inspector.js", "menu.js", "orbital-ui.js", "shell.js", "shell.css", "theme.js", "agent-chat.css", "agent-chat.js"} {
 		if _, err := fs.Stat(Files, name); err != nil {
 			t.Errorf("%s is not embedded: %v", name, err)
 		}
