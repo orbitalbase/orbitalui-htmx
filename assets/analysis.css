@@ -70,4 +70,3 @@
 [data-oui-graph="1"] [aria-pressed="true"] { background: var(--oui-brand); color: var(--oui-on-brand); }
 [data-oui-graph="1"] [data-oui-neighbor] { text-decoration: underline; text-underline-offset: .2em; }
 [data-oui-review="1"] [role="alert"] { color: var(--oui-warning-ink); }
-

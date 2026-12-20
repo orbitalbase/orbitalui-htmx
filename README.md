@@ -266,3 +266,7 @@ Then serve the output folder and open it in a browser:
 `python3 -m http.server 8000 -d /tmp/oui-gallery`
 
 Open http://localhost:8000. index.html lets you pick a preset (default, dark, kindred, kindred-dark). Each preset has one page per section, plus shell.html and shell-full.html. Those two are full app-shell pages with the runtime loaded, so the sidebar, ⌘K palette and menus work. You can also just open the HTML files directly without a server.
+
+## Optional planning tools
+
+See [workspace controls](docs/workspace.md), [analytical components](docs/analysis.md) and [live subscriptions](docs/live.md). Each runtime loads independently.

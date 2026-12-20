@@ -234,4 +234,3 @@
   }
   window.OrbitalAnalysis = { capture, restore, select, history, requestState };
 })();
-
