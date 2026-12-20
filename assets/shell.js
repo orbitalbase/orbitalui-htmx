@@ -178,6 +178,7 @@
         var endpoint = dialog.getAttribute("data-endpoint") || "";
         var emptyText = dialog.getAttribute("data-empty") || "No results for";
         var staticGroups = parseJSON(dialog.getAttribute("data-groups") || "[]", []);
+        var localGroups = [];
         var remote = [];
         var rows = [];
         var active = -1;
@@ -232,7 +233,16 @@
         function render() {
             var query = input.value.trim();
             var q = query.toLowerCase();
-            var groups = filterStatic(staticGroups, input.value).concat(remote);
+            var local = filterStatic(staticGroups.concat(localGroups), input.value);
+            // Workspace searches match across groups. Keep the authored order
+            // for an empty query, preserve group boundaries and leave server
+            // ordering alone. A row name should beat a hint on a different item.
+            if (q && dialog.closest("[data-oui-workspace]")) {
+                local.sort(function (a, b) {
+                    return itemScore(q, b.items[0]) - itemScore(q, a.items[0]);
+                });
+            }
+            var groups = local.concat(remote);
             list.textContent = "";
             rows = [];
             groups.forEach(function (g, gi) {
@@ -277,7 +287,7 @@
                     }
                     li.appendChild(a);
                     list.appendChild(li);
-                    rows.push({el: li, a: a, item: item});
+                    rows.push({el: li, a: a, item: item, command: gi < local.length && item.command});
                 });
             });
             if (!rows.length && query) {
@@ -340,6 +350,14 @@
         function activate(row) {
             if (!row) return;
             if (!announce(row)) return;
+            if (row.command) {
+                // Dismiss before the host focuses an editor or opens another dialog.
+                opener = null;
+                dialog.close();
+                dialog.dispatchEvent(new CustomEvent("oui:command", {bubbles: true,
+                    detail: {command: row.command, query: input.value}}));
+                return;
+            }
             var f = row.item.form;
             var action = formTarget(row.item);
             if (action) {
@@ -381,6 +399,9 @@
             opener = document.activeElement;
             dialog.showModal();
             input.value = "";
+            // The host contributes fresh, local rows without rebuilding the dialog.
+            localGroups = [];
+            dialog.dispatchEvent(new CustomEvent("oui:palette-open", {bubbles: true, detail: {groups: localGroups}}));
             remote = [];
             render();
             input.focus();
@@ -409,6 +430,7 @@
             timer = window.setTimeout(load, DEBOUNCE_MS);
         });
         input.addEventListener("keydown", function (e) {
+            if (e.isComposing) return;
             if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
             else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
             else if (e.key === "Home" && rows.length) { e.preventDefault(); setActive(0); }
@@ -425,7 +447,7 @@
             var li = e.target.closest && e.target.closest("[role=option]");
             if (!li) return;
             var row = rows.filter(function (r) { return r.el === li; })[0];
-            if (row && formTarget(row.item)) {
+            if (row && (row.command || formTarget(row.item))) {
                 e.preventDefault();
                 activate(row);
                 return;

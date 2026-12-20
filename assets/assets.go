@@ -11,6 +11,7 @@
 //	controls.css  — field focus treatment shared with host-native controls
 //	inspector.css — structural styles for the docked record inspector
 //	inspector.js  — the inspector runtime (resize, fullscreen, navigation)
+//	workspace.css + workspace.js — optional desktop sidebar, compact workspace controls and confirmed value changes
 //	menu.js       — optional menu dismissal and sidebar-section memory
 //	orbital-ui.js — dialog, drawer and entity-picker runtime (load before Alpine)
 //	shell.js      — optional shell runtime: sidebar, palette, toasts, theme switch (any order)
@@ -20,5 +21,5 @@ package assets
 
 import "embed"
 
-//go:embed tokens.css base.css motion.css theme.css shell.css theme.js inspector.js inspector.css controls.css menu.js orbital-ui.js shell.js agent-chat.css agent-chat.js
+//go:embed tokens.css base.css motion.css theme.css shell.css theme.js inspector.js inspector.css controls.css menu.js orbital-ui.js shell.js workspace.css workspace.js agent-chat.css agent-chat.js
 var Files embed.FS

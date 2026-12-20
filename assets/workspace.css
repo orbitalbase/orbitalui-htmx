@@ -1,0 +1,27 @@
+/* Optional dense-workspace layer, loaded after shell.css and motion.css. */
+.ui-workspace-controls { display:inline-flex;align-items:center;gap:8px;flex:none; }
+.ui-workspace-controls .ui-topbar-search { width:14rem; height:32px; background:var(--oui-surface); color:var(--oui-text-secondary); }
+.ui-workspace-controls .ui-workspace-nav {
+  display:grid;place-items:center;width:32px;height:32px;padding:0;
+  border:0;background:transparent;color:var(--oui-text-secondary);border-radius:var(--oui-radius-sm);cursor:pointer;
+}
+.ui-workspace-controls button:hover { background-color:var(--oui-surface-2);color:var(--oui-text-primary); }
+.ui-workspace-controls button:focus-visible { outline:2px solid var(--oui-brand);outline-offset:2px; }
+@media(min-width:900px){.ui-shell__sidebar[data-oui-collapsed]{display:none}}
+@media(max-width:899.98px){.ui-workspace-controls .ui-workspace-nav{display:none}}
+@media(max-width:1080px){
+ .ui-workspace-controls .ui-topbar-search{width:32px;justify-content:center;padding:0}
+ .ui-workspace-controls :is(.ui-topbar-search__text,.ui-topbar-search__kbd){display:none}
+}
+.ui-table-skeleton { background:var(--oui-surface);overflow:hidden }
+.ui-table-skeleton__line {display:grid;grid-template-columns:minmax(96px,2.5fr) repeat(8,minmax(60px,1fr));align-items:center;gap:24px;padding:0 16px;height:36px;border-bottom:1px solid var(--oui-line)}
+.ui-table-skeleton__line i {height:10px;border-radius:var(--oui-radius-xs);background-color:var(--oui-surface-2)}
+.ui-table-skeleton__line:nth-child(even) i:first-child {width:72%}
+[data-oui-workspace] :is(.ui-badge,.kpi-tile__value,table,output) {font-variant-numeric:tabular-nums}
+[data-oui-workspace] .ui-button--primary {box-shadow: inset 0 1px 0 rgb(255 255 255 / .16),0 1px 2px rgb(0 0 0 / .06)}
+@media(prefers-reduced-motion:no-preference){
+ [data-oui-workspace] :is(.ui-button,.ui-workspace-controls button) {transition:background-color 150ms var(--oui-ease-out),color 150ms,transform 150ms var(--oui-ease-spring)}
+ [data-oui-workspace] :is(.ui-button,.ui-workspace-controls button):active:not(:disabled){transform:scale(.98)}
+ .ui-value-changed{animation:oui-value-confirm 580ms var(--oui-ease-out)}
+ @keyframes oui-value-confirm {from{background-color:var(--oui-brand-soft);box-shadow:0 0 0 4px var(--oui-brand-soft)}to{background-color:transparent;box-shadow:0 0 0 0 transparent}}
+}
