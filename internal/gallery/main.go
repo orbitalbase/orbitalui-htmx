@@ -60,7 +60,7 @@ var presets = []preset{
 	{Name: "kindred-dark", Theme: "dark", Stylesheet: "kindred.css"},
 }
 
-var sheets = []string{"tokens.css", "base.css", "motion.css", "controls.css", "theme.css", "shell.css", "inspector.css", "agent-chat.css"}
+var sheets = []string{"tokens.css", "base.css", "motion.css", "controls.css", "theme.css", "shell.css", "inspector.css", "agent-chat.css", "analysis.css"}
 
 func main() {
 	out := flag.String("out", "gallery-out", "output directory")
@@ -76,7 +76,7 @@ func run(out, fontDir string) error {
 	if err := os.MkdirAll(filepath.Join(out, "assets"), 0o755); err != nil {
 		return err
 	}
-	for _, name := range append(append([]string{}, sheets...), "orbital-ui.js", "shell.js", "menu.js", "inspector.js") {
+	for _, name := range append(append([]string{}, sheets...), "orbital-ui.js", "shell.js", "menu.js", "inspector.js", "analysis.js") {
 		b, err := fs.ReadFile(assets.Files, name)
 		if err != nil {
 			return err
@@ -209,6 +209,6 @@ func writePage(path string, p preset, title string, ss []section) error {
 		}
 		io.WriteString(f, `</section>`)
 	}
-	io.WriteString(f, `</main></div><script src="../assets/menu.js" defer></script></body></html>`)
+	io.WriteString(f, `</main></div><script src="../assets/analysis.js" defer></script><script src="../assets/menu.js" defer></script></body></html>`)
 	return nil
 }
