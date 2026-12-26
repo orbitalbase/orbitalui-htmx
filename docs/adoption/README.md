@@ -33,24 +33,21 @@ app wants it, it is identity (a token) or composition (a page).
 
 ## Developing against a local checkout
 
-Both apps vendor a snapshot under `third_party/orbitalui-htmx`. While
-iterating on shared and app design together, point the app at your checkout
-without editing its repository:
+Ledger and Cosec vendor a snapshot under `third_party/orbitalui-htmx`. To
+exercise a local revision, refresh the snapshot in a disposable copy of the
+application with `scripts/sync-orbitalui.sh`. The script reads a committed
+revision and reapplies Cosec's overlay when run there.
 
 ```sh
-cat > /tmp/orbitalui.work <<EOF
-go 1.26.2
-use /path/to/app
-replace github.com/orbitalbase/orbitalui-htmx => /path/to/orbitalui-htmx
-EOF
-GOWORK=/tmp/orbitalui.work go test ./...          # app tests against the checkout
-GOWORK=/tmp/orbitalui.work scripts/ui-css.sh out.css   # Ledger CSS build
+scripts/sync-orbitalui.sh /path/to/orbitalui-htmx <tag-or-commit>
 ```
 
-Cosec's `scripts/tailwind.sh` forces `GOWORK=off`; build from a copy of
-`internal/ui/assets/tailwind.css` whose `tmp/orbitalui-htmx` imports point at
-the checkout. When the shared change is final, tag it and refresh the snapshot
-with each app's `scripts/sync-orbitalui.sh`.
+Run the app's UI tests and rebuild its CSS from that snapshot. Ledger uses
+`scripts/ui-css.sh`. Cosec uses `scripts/tailwind.sh`, which resolves its
+snapshot with `GOWORK=off`. When adopting a published version, refresh the
+snapshot by tag and update the module requirement in `go.mod`. Follow the
+[v1.14.0 upgrade notes](../releases/v1.14.0.md) for the templ version and
+regeneration steps.
 
-Per-application checklists: [cosec-agent](cosec-agent.md),
-[ledger-agent](ledger-agent.md).
+Historical adoption checklists are available for [Cosec](cosec-agent.md) and
+[Ledger](ledger-agent.md).

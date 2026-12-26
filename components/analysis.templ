@@ -1,0 +1,142 @@
+package components
+
+import "strconv"
+
+templ DataGrid(o DataGridOpts) {
+	<div id={ o.ID } data-oui-grid="1" role="region" aria-label={ o.Label }>
+		<p data-oui-grid-error role="alert"></p>
+		<table>
+			<caption>{ o.Label }</caption>
+			<thead>
+				<tr>
+					<th scope="col">Item</th>
+					for _,col:=range o.Columns {
+						<th scope="col" data-oui-column={ col.Key }>{ col.Label }</th>
+					}
+				</tr>
+			</thead>
+			<tbody>
+				for _,row:=range o.Rows {
+					<tr data-oui-row={ row.Key }>
+						<th scope="row">{ row.Label }</th>
+						for i,col:=range o.Columns {
+							if i>=len(row.Cells)||row.Cells[i].Missing {
+								<td data-oui-missing>—</td>
+							} else {
+								{{ c := row.Cells[i] }}
+								<td data-oui-override?={ c.Override }>
+									if c.Override {
+										<span class="visually-hidden">Manual override</span>
+									}
+									if c.Editable {
+										<input type="text" autocomplete="off" aria-label={ row.Label + " · " + col.Label } data-oui-cell={ col.Key } value={ c.Display } data-oui-display={ c.Display } data-oui-raw={ c.Raw }/>
+									} else if c.Href!="" {
+										<a data-oui-cell={ col.Key } href={ c.Href }>{ c.Display }</a>
+									} else {
+										<span tabindex="0" data-oui-cell={ col.Key }>{ c.Display }</span>
+									}
+								</td>
+							}
+						}
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+}
+
+templ FinancialChart(o FinancialChartOpts) {
+	{{ l := layoutChart(o) }}
+	<figure id={ o.ID } data-oui-chart="1">
+		<figcaption>{ o.Title }</figcaption>
+		if len(l.Points)==0 {
+			<p>No plottable data</p>
+		} else {
+			{{ current := l.Points[l.Selected] }}
+			<svg viewBox="0 0 640 200" aria-hidden="true" data-oui-plot>
+				if l.Baseline!="" {
+					<line x1="0" x2="640" y1={ l.Baseline } y2={ l.Baseline } stroke="currentColor"></line>
+				}
+				if l.Threshold!="" {
+					<line x1="0" x2="640" y1={ l.Threshold } y2={ l.Threshold } stroke="var(--oui-danger)" stroke-dasharray="6 4"></line>
+				}
+				if l.Forecast!="" {
+					<line x1={ l.Forecast } x2={ l.Forecast } y1="0" y2="200" stroke="currentColor" stroke-dasharray="3 3"></line>
+				}
+				<polyline points={ l.Path } fill="none" stroke="var(--oui-brand)" stroke-width="3"></polyline>
+				for i,p:=range l.Points {
+					<circle cx={ p.X } cy={ p.Y } r="4" data-oui-point={ p.Key } data-oui-label={ p.Label } data-oui-value={ p.Display } data-oui-selected?={ i==l.Selected }></circle>
+				}
+			</svg>
+			<output data-oui-readout>{ current.Label+" · "+current.Display }</output>
+			<input type="range" aria-label={ o.Title + " period" } min="0" max={ strconv.Itoa(len(l.Points) - 1) } value={ strconv.Itoa(l.Selected) } aria-valuetext={ current.Label + " · " + current.Display }/>
+			<button type="button" class="ui-button" data-oui-trace>Trace</button>
+			<details>
+				<summary>Values</summary>
+				<ul>
+					for _,p:=range l.Points {
+						<li>
+							{ p.Label+" · "+p.Display }
+							if p.Key==o.ForecastKey && o.ForecastKey!="" {
+								<span>(forecast starts)</span>
+							}
+							if l.Threshold!=""&&p.Value<*o.Threshold {
+								<span>(below threshold)</span>
+							}
+						</li>
+					}
+				</ul>
+			</details>
+		}
+	</figure>
+}
+
+templ DependencyGraph(o DependencyGraphOpts) {
+	<section id={ o.ID } data-oui-graph="1" aria-label={ o.Label }>
+		<h3>{ o.Label }</h3>
+		<div data-oui-levels>
+			for i,level:=range graphLevels(o) {
+				if i>0 {
+					<span aria-hidden="true">→</span>
+				}
+				<div>
+					for _,node:=range level {
+						<button type="button" class="ui-button" data-oui-node={ node.ID } aria-pressed={ strconv.FormatBool(node.ID == o.Active) }>{ node.Label }</button>
+					}
+				</div>
+			}
+		</div>
+		<ul>
+			for _,e:=range o.Edges {
+				<li data-oui-from={ e.From } data-oui-to={ e.To }>{ o.nodeLabel(e.From) } → { o.nodeLabel(e.To) } { e.Label }</li>
+			}
+		</ul>
+	</section>
+}
+
+templ ProposalReview(o ProposalReviewOpts) {
+	<section id={ o.ID } data-oui-review="1" data-oui-revision={ o.Revision } data-oui-state={ o.state() }>
+		<h3>{ o.Title }</h3>
+		<p role="status">{ o.state() } · Revision { o.Revision }</p>
+		<table>
+			<thead><tr><th scope="col">Item</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+			<tbody>
+				for _,r:=range o.Rows {
+					<tr><th scope="row">{ r.Label }</th><td>{ r.Before }</td><td>{ r.After }</td></tr>
+				}
+			</tbody>
+		</table>
+		for _,source:=range o.Sources {
+			<p>Source · { source }</p>
+		}
+		for _,warning:=range o.Warnings {
+			<p role="alert">{ warning }</p>
+		}
+		if o.state()=="ready"&&o.Actions!=nil {
+			@o.Actions
+		}
+		if o.Recovery!=nil {
+			@o.Recovery
+		}
+	</section>
+}
